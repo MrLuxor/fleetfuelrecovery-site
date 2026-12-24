@@ -3,10 +3,22 @@
 
   var MI_RATE_2026 = 0.524;
   var IRS_CLEAR_DIESEL = 0.243;
-  var COMBINED_OFFROAD = 0.767;
-  var LOOKBACK_FACTOR = 1.5;
+  var COMBINED_OFFROAD = MI_RATE_2026 + IRS_CLEAR_DIESEL;
+  var RANGE_LOW = 0.75;
+  var RANGE_HIGH = 1.15;
   var CONTACT_EMAIL = "info@fleetfuelrecovery.com";
   var ESTIMATE_KEY = "ffr-estimate";
+
+  var FLEET_PROFILES = {
+    refuse: { ptoShare: 0.3, offroadShare: 0, label: "Refuse & Waste Haulers" },
+    readymix: { ptoShare: 0.3, offroadShare: 0, label: "Ready-Mix & Concrete" },
+    wreckers: { ptoShare: 0.3, offroadShare: 0, label: "Towing & Recovery" },
+    construction: { ptoShare: 0.15, offroadShare: 0.35, label: "Construction & Excavation" },
+    utility: { ptoShare: 0.15, offroadShare: 0.2, label: "Utility & Hydrovac" },
+    masonry: { ptoShare: 0.2, offroadShare: 0, label: "Masonry & Logging" },
+    logging: { ptoShare: 0.2, offroadShare: 0, label: "Masonry & Logging" },
+    offroad: { ptoShare: 0, offroadShare: 1, label: "Off-road equipment" }
+  };
 
   var navToggle = document.getElementById("nav-toggle");
   var siteNav = document.getElementById("site-nav");
@@ -14,16 +26,9 @@
   function money(value) {
     return value.toLocaleString("en-US", {
       style: "currency",
-      currency: "USD"
+      currency: "USD",
+      maximumFractionDigits: 0
     });
-  }
-
-  function gallons(value) {
-    return (
-      value.toLocaleString("en-US", {
-        maximumFractionDigits: 2
-      }) + " gal"
-    );
   }
 
   function readNumber(id) {
@@ -35,49 +40,37 @@
     return n;
   }
 
-  function selectedCategory() {
-    var select = document.getElementById("pto-category");
-    if (!select) {
-      return { rate: 0, label: "" };
-    }
-    var option = select.options[select.selectedIndex];
-    return {
-      rate: parseFloat(select.value) || 0,
-      label: option ? option.getAttribute("data-label") || option.text : ""
-    };
+  function selectedFleet() {
+    var select = document.getElementById("fleet-type");
+    var key = select ? select.value : "refuse";
+    return FLEET_PROFILES[key] || FLEET_PROFILES.refuse;
+  }
+
+  function roundToHundred(value) {
+    return Math.round(value / 100) * 100;
   }
 
   function computeEstimate() {
-    var category = selectedCategory();
-    var trucks = readNumber("pto-trucks");
-    var gallonsPerTruck = readNumber("pto-gallons");
-    var ptoAnnualGallons = trucks * gallonsPerTruck;
-    var eligibleGallons = ptoAnnualGallons * category.rate;
-    var ptoAnnual = eligibleGallons * MI_RATE_2026;
-    var ptoLookback = ptoAnnual * LOOKBACK_FACTOR;
+    var profile = selectedFleet();
+    var units = readNumber("truck-count");
+    var gallons = readNumber("annual-gallons");
+    var ptoGallons = gallons * profile.ptoShare;
+    var offroadGallons = gallons * profile.offroadShare;
+    var point = ptoGallons * MI_RATE_2026 + offroadGallons * COMBINED_OFFROAD;
+    var low = roundToHundred(point * RANGE_LOW);
+    var high = roundToHundred(point * RANGE_HIGH);
 
-    var offroadGallons = readNumber("offroad-gallons");
-    var offroadMi = offroadGallons * MI_RATE_2026;
-    var offroadIrs = offroadGallons * IRS_CLEAR_DIESEL;
-    var offroadCombined = offroadGallons * COMBINED_OFFROAD;
-
-    var combinedAnnual = ptoAnnual + offroadCombined;
-    var combinedLookback = combinedAnnual * LOOKBACK_FACTOR;
+    if (high < low) {
+      high = low;
+    }
 
     return {
-      category: category,
-      trucks: trucks,
-      gallonsPerTruck: gallonsPerTruck,
-      ptoAnnualGallons: ptoAnnualGallons,
-      eligibleGallons: eligibleGallons,
-      ptoAnnual: ptoAnnual,
-      ptoLookback: ptoLookback,
-      offroadGallons: offroadGallons,
-      offroadMi: offroadMi,
-      offroadIrs: offroadIrs,
-      offroadCombined: offroadCombined,
-      combinedAnnual: combinedAnnual,
-      combinedLookback: combinedLookback
+      profile: profile,
+      units: units,
+      gallons: gallons,
+      point: point,
+      low: low,
+      high: high
     };
   }
 
@@ -89,20 +82,15 @@
   }
 
   function renderEstimate() {
-    if (!document.getElementById("pto-category")) {
+    if (!document.getElementById("fleet-type")) {
       return null;
     }
     var est = computeEstimate();
-    setText("pto-eligible-gallons", gallons(est.eligibleGallons));
-    setText("pto-annual", money(est.ptoAnnual));
-    setText("pto-lookback", money(est.ptoLookback));
-    setText("offroad-mi", money(est.offroadMi));
-    setText("offroad-irs", money(est.offroadIrs));
-    setText("offroad-combined", money(est.offroadCombined));
-    setText("sum-pto-annual", money(est.ptoAnnual));
-    setText("sum-offroad", money(est.offroadCombined));
-    setText("sum-annual", money(est.combinedAnnual));
-    setText("sum-lookback", money(est.combinedLookback));
+    if (est.gallons <= 0) {
+      setText("refund-range", "Enter fleet details");
+    } else {
+      setText("refund-range", money(est.low) + " – " + money(est.high));
+    }
     return est;
   }
 
@@ -125,29 +113,13 @@
     });
   }
 
-  ["pto-category", "pto-trucks", "pto-gallons", "offroad-gallons"].forEach(function (id) {
+  ["fleet-type", "truck-count", "annual-gallons"].forEach(function (id) {
     var el = document.getElementById(id);
     if (el) {
       el.addEventListener("input", renderEstimate);
       el.addEventListener("change", renderEstimate);
     }
   });
-
-  function fleetTypeFromCategory(label) {
-    if (/refuse|garbage/i.test(label)) {
-      return "Refuse & Waste Haulers";
-    }
-    if (/ready-mix|concrete/i.test(label)) {
-      return "Ready-Mix & Concrete";
-    }
-    if (/wrecker|tow/i.test(label)) {
-      return "Towing & Recovery";
-    }
-    if (/masonry|log/i.test(label)) {
-      return "Masonry & Logging";
-    }
-    return "Other PTO / Auxiliary";
-  }
 
   function setFleetType(value) {
     var boxes = document.querySelectorAll('input[name="fleet-type"]');
@@ -160,19 +132,11 @@
 
   function estimateNotes(est) {
     return [
-      "Estimator prefill (illustrative, 2026 published rates):",
-      "PTO category: " + est.category.label + " (" + est.category.rate * 100 + "%)",
-      "PTO trucks: " + est.trucks,
-      "Annual diesel gallons per truck: " + est.gallonsPerTruck,
-      "PTO eligible gallons: " + est.eligibleGallons,
-      "PTO annual 2026 MI refund: " + money(est.ptoAnnual),
-      "PTO illustrative 18-month lookback: " + money(est.ptoLookback),
-      "Off-road clear diesel gallons: " + est.offroadGallons,
-      "Off-road 2026 MI refund: " + money(est.offroadMi),
-      "Off-road federal IRS refund: " + money(est.offroadIrs),
-      "Off-road combined: " + money(est.offroadCombined),
-      "Combined annual estimate: " + money(est.combinedAnnual),
-      "Combined illustrative 18-month lookback: " + money(est.combinedLookback)
+      "Estimator prefill (illustrative range):",
+      "Fleet type: " + est.profile.label,
+      "Truck / equipment count: " + est.units,
+      "Annual diesel gallons: " + est.gallons,
+      "Estimated potential refund range: " + money(est.low) + " – " + money(est.high)
     ].join("\n");
   }
 
@@ -181,21 +145,20 @@
       return;
     }
 
-    if (est.trucks > 0) {
-      document.getElementById("unit-count").value = String(est.trucks);
-      setFleetType(fleetTypeFromCategory(est.category.label));
+    if (est.units > 0) {
+      document.getElementById("unit-count").value = String(est.units);
     }
-    if (est.offroadGallons > 0) {
-      setFleetType("Commercial Contractors / Off-road equipment");
+    if (est.profile && est.profile.label) {
+      setFleetType(est.profile.label);
     }
 
-    var monthly = (est.ptoAnnualGallons + est.offroadGallons) / 12;
+    var monthly = est.gallons / 12;
     if (monthly > 0) {
-      document.getElementById("monthly-gallons").value = String(Math.round(monthly * 100) / 100);
+      document.getElementById("monthly-gallons").value = String(Math.round(monthly));
     }
 
     var notes = document.getElementById("notes");
-    if (notes && !notes.value.trim()) {
+    if (notes && !notes.value.trim() && est.gallons > 0) {
       notes.value = estimateNotes(est);
     }
   }
@@ -211,11 +174,12 @@
 
   var prefillBtn = document.getElementById("prefill-review");
   if (prefillBtn) {
-    prefillBtn.addEventListener("click", function () {
+    prefillBtn.addEventListener("click", function (event) {
       var est = renderEstimate();
       if (!est) {
         return;
       }
+      event.preventDefault();
       try {
         sessionStorage.setItem(ESTIMATE_KEY, JSON.stringify(est));
       } catch (err) {
@@ -250,7 +214,7 @@
       "Notes:",
       data.notes || "(none)",
       "",
-      "Please contact me about a Michigan PTO / off-road fuel-tax refund review."
+      "Please contact me about a Michigan fuel-tax refund review."
     ].join("\n");
   }
 
@@ -364,6 +328,10 @@
         });
     });
   }
+
+  window.addEventListener("pageshow", function () {
+    renderEstimate();
+  });
 
   renderEstimate();
 })();

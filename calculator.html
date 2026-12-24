@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Refund Calculator | Fleet Fuel Recovery</title>
-  <meta name="description" content="Estimate Michigan PTO and off-road clear diesel fuel-tax refunds using 2026 rates, MCL 207.1045 safe harbors, and the 18-month lookback.">
+  <meta name="description" content="Estimate a potential Michigan diesel fuel-tax refund range for your fleet. Truck count, fleet type, and annual gallons.">
   <link rel="canonical" href="https://fleetfuelrecovery.com/calculator.html">
-  <meta property="og:title" content="Michigan PTO &amp; Off-Road Fuel-Tax Refund Estimator">
-  <meta property="og:description" content="Interactive estimator for Michigan commercial fleets. 2026 Michigan rate $0.524/gal. Combined clear off-road diesel $0.767/gal.">
+  <meta property="og:title" content="Refund Calculator | Fleet Fuel Recovery">
+  <meta property="og:description" content="Enter truck count, fleet type, and annual diesel gallons to see an estimated potential refund range.">
   <meta property="og:url" content="https://fleetfuelrecovery.com/calculator.html">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://fleetfuelrecovery.com/assets/logo.png">
@@ -37,7 +37,7 @@
       <nav class="site-nav" id="site-nav" aria-label="Primary">
         <a href="index.html">Home</a>
         <a href="calculator.html" aria-current="page">Calculator</a>
-        <a href="eligibility.html">Eligibility &amp; Rates</a>
+        <a href="eligibility.html">Eligibility</a>
         <a href="how-it-works.html">How It Works</a>
         <a href="contact.html">Get Started</a>
         <a class="nav-cta" href="mailto:info@fleetfuelrecovery.com">info@fleetfuelrecovery.com</a>
@@ -48,176 +48,70 @@
   <main id="main">
     <section class="page-hero" aria-labelledby="calc-heading">
       <div class="wrap">
-        <p class="eyebrow">Michigan PTO &amp; off-road estimator</p>
-        <h1 id="calc-heading">Fuel-tax refund calculator</h1>
+        <p class="eyebrow">Estimator</p>
+        <h1 id="calc-heading">See your potential refund range</h1>
         <p class="hero-lead">
-          Enter fleet and equipment gallons to see a live 2026 estimate for commercial fleets across Michigan.
-          PTO results use the selected safe-harbor percentage and Michigan’s $0.524/gal rate. Off-road results use clear tax-paid diesel only.
+          Enter truck count, fleet type, and annual diesel gallons. We show an estimated range only. A formal review confirms the actual opportunity.
         </p>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="rates-heading">
+    <section class="section" aria-labelledby="estimator-heading">
       <div class="wrap">
-        <header class="section-head">
-          <p class="eyebrow">Published rates</p>
-          <h2 id="rates-heading">Statutory figures used in this estimator</h2>
-          <p>Live results use the 2026 Michigan rate. Earlier purchases in the 18-month lookback are refunded at the rate in effect when the fuel was purchased.</p>
-        </header>
-        <div class="rate-table-wrap">
-          <table class="rate-table">
-            <thead>
-              <tr>
-                <th scope="col">Year</th>
-                <th scope="col">Michigan motor fuel tax</th>
-                <th scope="col">Federal IRS clear off-road diesel</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>2024</td>
-                <td>$0.300/gal</td>
-                <td>$0.243/gal</td>
-              </tr>
-              <tr>
-                <td>2025</td>
-                <td>$0.310/gal</td>
-                <td>$0.243/gal</td>
-              </tr>
-              <tr>
-                <td>2026</td>
-                <td>$0.524/gal</td>
-                <td>$0.243/gal · combined $0.767/gal</td>
-              </tr>
-              <tr>
-                <td>2027</td>
-                <td>$0.542/gal</td>
-                <td>$0.243/gal</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="muted">Michigan PTO safe harbors under MCL 207.1045: 30% Refuse / Ready-Mix / Concrete Boom / Wreckers, 20% Round-Log Boom / Masonry, 15% Default PTO, and 7.5% Loading/Unloading. Michigan claims use an 18-month lookback under MCL 207.1047. Dyed diesel is excluded because highway tax was not paid at the pump.</p>
-      </div>
-    </section>
-
-    <section class="section section-alt" aria-labelledby="estimator-heading">
-      <div class="wrap">
-        <header class="section-head">
-          <p class="eyebrow">Estimator</p>
-          <h2 id="estimator-heading">Interactive refund estimator</h2>
-          <p>Results update as you type. The 18-month figure multiplies the 2026 annual estimate by 1.5 and is illustrative.</p>
-        </header>
-
         <div class="calc-layout">
-          <div class="calc-panels">
-            <form class="card calc-card" id="pto-form" novalidate>
-              <h3>PTO fleet trucks</h3>
-              <label for="pto-category">Safe-harbor category</label>
-              <select id="pto-category" name="pto-category">
-                <option value="0.30" data-label="Refuse / Garbage Trucks">Refuse / Garbage Trucks — 30%</option>
-                <option value="0.30" data-label="Ready-Mix Concrete Trucks">Ready-Mix Concrete Trucks — 30%</option>
-                <option value="0.30" data-label="Concrete Pipe Boom Trucks">Concrete Pipe Boom Trucks — 30%</option>
-                <option value="0.30" data-label="Wreckers / Tow Trucks">Wreckers / Tow Trucks — 30%</option>
-                <option value="0.20" data-label="Round Log Boom Trucks">Round Log Boom Trucks — 20%</option>
-                <option value="0.20" data-label="Masonry Trucks">Masonry Trucks — 20%</option>
-                <option value="0.15" data-label="Standard PTO / Auxiliary Equipment" selected>Standard PTO / Auxiliary Equipment — 15%</option>
-                <option value="0.075" data-label="Loading / Unloading Pumps &amp; Auxiliary Equipment">Loading / Unloading Pumps &amp; Auxiliary Equipment — 7.5%</option>
-              </select>
+          <form class="card calc-card" id="estimate-form" novalidate>
+            <h2 id="estimator-heading">Fleet details</h2>
+            <label for="fleet-type">Fleet type</label>
+            <select id="fleet-type" name="fleet-type">
+              <option value="refuse">Refuse / waste haulers</option>
+              <option value="readymix">Ready-mix / concrete</option>
+              <option value="wreckers">Wreckers / towing</option>
+              <option value="construction">Construction / excavation</option>
+              <option value="utility">Utility / hydrovac</option>
+              <option value="masonry">Masonry</option>
+              <option value="logging">Logging</option>
+              <option value="offroad">Off-road equipment</option>
+            </select>
 
-              <div class="field-row">
-                <div>
-                  <label for="pto-trucks">Truck count</label>
-                  <input id="pto-trucks" name="pto-trucks" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
-                </div>
-                <div>
-                  <label for="pto-gallons">Annual diesel gallons per truck</label>
-                  <input id="pto-gallons" name="pto-gallons" type="number" min="0" step="1" inputmode="decimal" placeholder="0">
-                </div>
+            <div class="field-row">
+              <div>
+                <label for="truck-count">Truck / equipment count</label>
+                <input id="truck-count" name="truck-count" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
               </div>
-
-              <dl class="result-list" aria-live="polite">
-                <div>
-                  <dt>Eligible gallons (safe harbor)</dt>
-                  <dd id="pto-eligible-gallons">0 gal</dd>
-                </div>
-                <div>
-                  <dt>Annual 2026 Michigan refund</dt>
-                  <dd class="money" id="pto-annual">$0.00</dd>
-                </div>
-                <div>
-                  <dt>Illustrative 18-month lookback</dt>
-                  <dd class="money" id="pto-lookback">$0.00</dd>
-                </div>
-              </dl>
-            </form>
-
-            <form class="card calc-card" id="offroad-form" novalidate>
-              <h3>Off-road clear diesel equipment</h3>
-              <p class="muted">Enter gallons of <strong>clear (undyed) tax-paid diesel</strong> used in off-road equipment. Dyed diesel is excluded.</p>
-              <label for="offroad-gallons">Annual clear tax-paid diesel gallons</label>
-              <input id="offroad-gallons" name="offroad-gallons" type="number" min="0" step="1" inputmode="decimal" placeholder="0">
-
-              <dl class="result-list" aria-live="polite">
-                <div>
-                  <dt>2026 Michigan refund ($0.524/gal)</dt>
-                  <dd class="money" id="offroad-mi">$0.00</dd>
-                </div>
-                <div>
-                  <dt>Federal IRS refund ($0.243/gal)</dt>
-                  <dd class="money" id="offroad-irs">$0.00</dd>
-                </div>
-                <div>
-                  <dt>Combined 2026 total ($0.767/gal)</dt>
-                  <dd class="money" id="offroad-combined">$0.00</dd>
-                </div>
-              </dl>
-            </form>
-          </div>
+              <div>
+                <label for="annual-gallons">Annual diesel gallons (fleet total)</label>
+                <input id="annual-gallons" name="annual-gallons" type="number" min="0" step="1" inputmode="decimal" placeholder="0">
+              </div>
+            </div>
+            <p class="muted small">Use total annual diesel gallons for the units above. Results update as you type.</p>
+          </form>
 
           <aside class="card calc-summary" aria-labelledby="summary-heading">
-            <h3 id="summary-heading">Combined total summary</h3>
-            <dl class="result-list">
-              <div>
-                <dt>PTO annual 2026 Michigan</dt>
-                <dd class="money" id="sum-pto-annual">$0.00</dd>
-              </div>
-              <div>
-                <dt>Off-road combined 2026</dt>
-                <dd class="money" id="sum-offroad">$0.00</dd>
-              </div>
-              <div class="result-total">
-                <dt>Combined annual estimate</dt>
-                <dd class="money" id="sum-annual">$0.00</dd>
-              </div>
-              <div>
-                <dt>Illustrative 18-month lookback</dt>
-                <dd class="money" id="sum-lookback">$0.00</dd>
-              </div>
-            </dl>
-            <p class="muted small">The 18-month figure multiplies the 2026 annual estimate by 1.5. It is illustrative. Fuel purchased before January 1, 2026 is refunded at the rate in effect when it was purchased, including the 2025 Michigan rate of $0.310/gal.</p>
-            <button class="btn btn-primary btn-block" type="button" id="prefill-review">Use this estimate in Fleet Review</button>
-            <p class="muted small"><a href="eligibility.html">See full eligibility and rate tables</a></p>
+            <p class="eyebrow">Estimate</p>
+            <h2 id="summary-heading">Potential refund range</h2>
+            <p class="range-display money" id="refund-range" aria-live="polite">Enter fleet details</p>
+            <p class="muted small">Illustrative only. Actual refunds depend on verified records and eligibility.</p>
+            <a class="btn btn-primary btn-block" href="contact.html" id="prefill-review">Request a formal review</a>
           </aside>
         </div>
 
         <p class="disclaimer">
-          Fleet Fuel Recovery provides fuel-tax refund documentation and filing preparation services and is not a law firm or CPA firm. Estimates are illustrative based on published statutory rates, and actual refunds depend on verified receipts, equipment eligibility, and Michigan Treasury / IRS review.
+          Fleet Fuel Recovery, LLC provides fuel-tax recovery services and is not a law firm or CPA firm. Estimates are illustrative. Actual refunds depend on verified records, eligibility, and agency review.
         </p>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="calc-cta-heading">
+    <section class="section section-alt" aria-labelledby="calc-cta-heading">
       <div class="wrap">
         <div class="card cta-card">
           <div>
             <p class="eyebrow">Next step</p>
-            <h2 id="calc-cta-heading">Send this estimate for a fleet review</h2>
-            <p class="muted">We prepare documentation for Michigan fleets statewide. Use the estimate button above, or open the intake form directly.</p>
+            <h2 id="calc-cta-heading">Get a formal review</h2>
+            <p class="muted">Share basic fleet fuel records and we will confirm what your operation can recover.</p>
           </div>
           <div class="cta-actions">
             <a class="btn btn-primary" href="contact.html">Request a Fleet Review</a>
-            <a class="btn btn-secondary" href="how-it-works.html">See How Filing Works</a>
+            <a class="btn btn-secondary" href="how-it-works.html">See How It Works</a>
           </div>
         </div>
       </div>
@@ -244,14 +138,19 @@
         <ul class="footer-nav">
           <li><a href="index.html">Home</a></li>
           <li><a href="calculator.html" aria-current="page">Calculator</a></li>
-          <li><a href="eligibility.html">Eligibility &amp; Rates</a></li>
+          <li><a href="eligibility.html">Eligibility</a></li>
           <li><a href="how-it-works.html">How It Works</a></li>
           <li><a href="contact.html">Get Started</a></li>
+        </ul>
+        <ul class="footer-legal">
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms of Service</a></li>
+          <li><a href="sources.html">Sources</a></li>
         </ul>
       </div>
       <div>
         <p class="disclaimer">
-          Fleet Fuel Recovery provides fuel-tax refund documentation and filing preparation services and is not a law firm or CPA firm. Estimates are illustrative based on published statutory rates, and actual refunds depend on verified receipts, equipment eligibility, and Michigan Treasury / IRS review.
+          Fleet Fuel Recovery, LLC provides fuel-tax recovery services and is not a law firm or CPA firm. Estimates are illustrative. Actual refunds depend on verified records, eligibility, and agency review.
         </p>
       </div>
     </div>
