@@ -329,9 +329,294 @@
     });
   }
 
+
+  /* URL pre-fill: calculator.html?trucks=30&type=ready-mix (optional &gallons=)
+     Pre-fills the controls and shows the estimate on load, with no clicks needed. */
+  var TYPE_SLUGS = {
+    refuse: "refuse",
+    "refuse-hauler": "refuse",
+    "refuse-haulers": "refuse",
+    "refuse-truck": "refuse",
+    waste: "refuse",
+    "waste-hauler": "refuse",
+    "waste-haulers": "refuse",
+    "waste-hauling": "refuse",
+    "waste-management": "refuse",
+    garbage: "refuse",
+    trash: "refuse",
+    rolloff: "refuse",
+    "roll-off": "refuse",
+    "roll-off-dumpster": "refuse",
+    "roll-off-dumpsters": "refuse",
+    dumpster: "refuse",
+    dumpsters: "refuse",
+    recycling: "refuse",
+    disposal: "refuse",
+    readymix: "readymix",
+    "ready-mix": "readymix",
+    "ready-mix-concrete": "readymix",
+    "redi-mix": "readymix",
+    redimix: "readymix",
+    concrete: "readymix",
+    "concrete-mixer": "readymix",
+    mixer: "readymix",
+    cement: "readymix",
+    "concrete-pump": "readymix",
+    "concrete-pumping": "readymix",
+    "concrete-pumper": "readymix",
+    pump: "readymix",
+    wreckers: "wreckers",
+    wrecker: "wreckers",
+    tow: "wreckers",
+    towing: "wreckers",
+    "tow-truck": "wreckers",
+    "heavy-tow": "wreckers",
+    "heavy-duty-towing": "wreckers",
+    recovery: "wreckers",
+    "tow-recovery": "wreckers",
+    "towing-recovery": "wreckers",
+    construction: "construction",
+    excavation: "construction",
+    excavating: "construction",
+    "site-work": "construction",
+    aggregate: "construction",
+    aggregates: "construction",
+    "aggregate-delivery": "construction",
+    gravel: "construction",
+    dump: "construction",
+    "dump-truck": "construction",
+    "dump-trucks": "construction",
+    utility: "utility",
+    hydrovac: "utility",
+    "hydro-vac": "utility",
+    septic: "utility",
+    "septic-sewer": "utility",
+    vacuum: "utility",
+    "vacuum-truck": "utility",
+    "vac-truck": "utility",
+    vac: "utility",
+    "portable-restroom": "utility",
+    "portable-toilet": "utility",
+    propane: "utility",
+    "propane-delivery": "utility",
+    fuel: "utility",
+    "fuel-delivery": "utility",
+    "heating-fuel": "utility",
+    boom: "utility",
+    "boom-truck": "utility",
+    bucket: "utility",
+    "bucket-truck": "utility",
+    masonry: "masonry",
+    "masonry-boom": "masonry",
+    brick: "masonry",
+    block: "masonry",
+    logging: "logging",
+    log: "logging",
+    lumber: "logging",
+    timber: "logging",
+    offroad: "offroad",
+    "off-road": "offroad",
+    "off-road-equipment": "offroad",
+    equipment: "offroad"
+  };
+
+  /* Illustrative starting gallons per truck per year, used only when the link
+     gives a truck count but no gallons. The visitor can edit the gallons field. */
+  var DEFAULT_ANNUAL_GALLONS_PER_TRUCK = {
+    refuse: 9600,
+    readymix: 9600,
+    wreckers: 3600,
+    construction: 6000,
+    utility: 7800,
+    masonry: 4200,
+    logging: 4200,
+    offroad: 6000
+  };
+
+  function normalizeSlug(raw) {
+    return String(raw || "")
+      .trim()
+      .toLowerCase()
+      .replace(/&/g, " and ")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
+
+  function resolveFleetType(raw) {
+    var slug = normalizeSlug(raw);
+    if (!slug) {
+      return null;
+    }
+    if (Object.prototype.hasOwnProperty.call(TYPE_SLUGS, slug)) {
+      return TYPE_SLUGS[slug];
+    }
+    var compact = slug.replace(/-/g, "");
+    var keys = Object.keys(TYPE_SLUGS);
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i].replace(/-/g, "") === compact) {
+        return TYPE_SLUGS[keys[i]];
+      }
+    }
+    /* Longer labels such as "septic-pumping-vacuum-trucks": use the known slug
+       that appears earliest (ties go to the longest match). */
+    var padded = "-" + slug + "-";
+    var best = null;
+    for (var j = 0; j < keys.length; j++) {
+      var at = padded.indexOf("-" + keys[j] + "-");
+      if (at === -1 || keys[j].length < 3) {
+        continue;
+      }
+      if (best === null || at < best.at || (at === best.at && keys[j].length > best.len)) {
+        best = { at: at, len: keys[j].length, value: TYPE_SLUGS[keys[j]] };
+      }
+    }
+    if (best) {
+      return best.value;
+    }
+    return null;
+  }
+
+  function firstParam(params, names) {
+    for (var i = 0; i < names.length; i++) {
+      if (params.has(names[i])) {
+        var v = params.get(names[i]);
+        if (v !== null && String(v).trim() !== "") {
+          return v;
+        }
+      }
+    }
+    return null;
+  }
+
+  function parseCount(raw) {
+    if (raw === null) {
+      return null;
+    }
+    var cleaned = String(raw).replace(/[,\s]/g, "");
+    var n = parseFloat(cleaned);
+    if (!isFinite(n)) {
+      return null;
+    }
+    return n;
+  }
+
+  function clampToInput(el, n) {
+    var min = el && el.min !== "" ? parseFloat(el.min) : 0;
+    var max = el && el.max !== "" ? parseFloat(el.max) : Infinity;
+    if (!isFinite(min)) {
+      min = 0;
+    }
+    n = Math.round(n);
+    if (n < min) {
+      n = min;
+    }
+    if (isFinite(max) && n > max) {
+      n = max;
+    }
+    return n;
+  }
+
+  function highlightResult() {
+    var panel = document.querySelector(".calc-summary");
+    if (!panel) {
+      return;
+    }
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var rect = panel.getBoundingClientRect();
+    var inView = rect.top >= 0 && rect.bottom <= (window.innerHeight || document.documentElement.clientHeight);
+    if (!inView && panel.scrollIntoView) {
+      panel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+    }
+    panel.classList.add("is-prefilled");
+    window.setTimeout(function () {
+      panel.classList.remove("is-prefilled");
+    }, 3000);
+  }
+
+  function applyQueryPrefill() {
+    var select = document.getElementById("fleet-type");
+    var trucksEl = document.getElementById("truck-count");
+    var gallonsEl = document.getElementById("annual-gallons");
+    if (!select || !trucksEl || !gallonsEl || !window.URLSearchParams) {
+      return false;
+    }
+
+    var params;
+    try {
+      params = new URLSearchParams(window.location.search);
+    } catch (err) {
+      return false;
+    }
+
+    var typeRaw = firstParam(params, ["type", "fleet", "fleet-type", "fleet_type"]);
+    var trucksRaw = firstParam(params, ["trucks", "truck", "units", "count"]);
+    var gallonsRaw = firstParam(params, ["gallons", "annual-gallons", "annual_gallons"]);
+    if (typeRaw === null && trucksRaw === null && gallonsRaw === null) {
+      return false;
+    }
+
+    var applied = false;
+
+    var fleetKey = typeRaw !== null ? resolveFleetType(typeRaw) : null;
+    if (fleetKey) {
+      var hasOption = Array.prototype.some.call(select.options, function (opt) {
+        return opt.value === fleetKey;
+      });
+      if (hasOption) {
+        select.value = fleetKey;
+        applied = true;
+      }
+    }
+
+    var trucks = parseCount(trucksRaw);
+    if (trucks !== null) {
+      trucksEl.value = String(clampToInput(trucksEl, trucks));
+      applied = true;
+    }
+
+    var gallons = parseCount(gallonsRaw);
+    var estimatedGallons = false;
+    if (gallons !== null && gallons > 0) {
+      gallonsEl.value = String(clampToInput(gallonsEl, gallons));
+      applied = true;
+    } else if (trucks !== null && readNumber("truck-count") > 0 && readNumber("annual-gallons") <= 0) {
+      var perTruck = DEFAULT_ANNUAL_GALLONS_PER_TRUCK[select.value] || DEFAULT_ANNUAL_GALLONS_PER_TRUCK.refuse;
+      gallonsEl.value = String(clampToInput(gallonsEl, readNumber("truck-count") * perTruck));
+      estimatedGallons = true;
+    }
+
+    if (!applied) {
+      return false;
+    }
+
+    var note = document.getElementById("prefill-note");
+    if (note) {
+      note.hidden = !estimatedGallons;
+      if (estimatedGallons) {
+        gallonsEl.addEventListener("input", function () {
+          note.hidden = true;
+        });
+      }
+    }
+
+    renderEstimate();
+    highlightResult();
+    return true;
+  }
+
+  function bootQueryPrefill() {
+    applyQueryPrefill();
+  }
+
   window.addEventListener("pageshow", function () {
     renderEstimate();
   });
 
   renderEstimate();
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootQueryPrefill);
+  } else {
+    bootQueryPrefill();
+  }
 })();
