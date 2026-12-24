@@ -1,10 +1,18 @@
 # Fleet Fuel Recovery
 
-Static landing page for [fleetfuelrecovery.com](https://fleetfuelrecovery.com).
+Multi-page static site for [fleetfuelrecovery.com](https://fleetfuelrecovery.com).
 
-Fleet Fuel Recovery helps West Michigan and statewide Michigan commercial fleets, haulers, and contractors recover motor fuel taxes already paid at the pump on eligible Power Take-Off (PTO) commercial trucks and clear (undyed) tax-paid off-road diesel equipment.
+Fleet Fuel Recovery helps commercial fleets, haulers, and contractors across Michigan recover motor fuel taxes already paid at the pump on eligible Power Take-Off (PTO) commercial trucks and clear (undyed) tax-paid off-road diesel equipment.
 
-This repository is a zero-build-step static site: `index.html`, `styles.css`, and `app.js` at the repository root.
+This repository is a zero-build-step static site at the repository root:
+
+- `index.html` — Home
+- `calculator.html` — Michigan PTO and off-road refund estimator
+- `eligibility.html` — Eligibility and published rates
+- `how-it-works.html` — Filing process and FAQ
+- `contact.html` — Fleet review intake
+- `styles.css` and `app.js` — shared presentation and behavior
+- `assets/logo.png` — site logo, favicon, and share image
 
 ## GitHub Pages deployment
 
@@ -56,7 +64,7 @@ Open [http://localhost:8080](http://localhost:8080).
 ## Contact
 
 - Email: [info@fleetfuelrecovery.com](mailto:info@fleetfuelrecovery.com)
-- Location: Holland, Michigan — serving West Michigan and statewide commercial fleets
+- Service area: commercial fleets across Michigan
 
 ## Compliance note
 
