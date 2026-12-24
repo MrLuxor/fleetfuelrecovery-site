@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get Started | Fleet Fuel Recovery</title>
+  <meta name="description" content="Request a Michigan fleet fuel-tax refund review. Contact Fleet Fuel Recovery at info@fleetfuelrecovery.com. Serving commercial fleets across Michigan.">
+  <link rel="canonical" href="https://fleetfuelrecovery.com/contact.html">
+  <meta property="og:title" content="Get Started | Fleet Fuel Recovery">
+  <meta property="og:description" content="Fleet refund intake for Michigan PTO and off-road clear diesel claims. Serving commercial fleets across Michigan.">
+  <meta property="og:url" content="https://fleetfuelrecovery.com/contact.html">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://fleetfuelrecovery.com/assets/logo.png">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="assets/logo.png" width="44" height="44" alt="">
+        <span class="brand-text">
+          <strong>Fleet Fuel Recovery</strong>
+          <span>Michigan statewide</span>
+        </span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" id="nav-toggle">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="sr-only">Menu</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="eligibility.html">Eligibility &amp; Rates</a>
+        <a href="how-it-works.html">How It Works</a>
+        <a href="contact.html" aria-current="page">Get Started</a>
+        <a class="nav-cta" href="mailto:info@fleetfuelrecovery.com">info@fleetfuelrecovery.com</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero" aria-labelledby="review-heading">
+      <div class="wrap">
+        <p class="eyebrow">Intake</p>
+        <h1 id="review-heading">Request a fleet review</h1>
+        <p class="hero-lead">
+          Tell us about the fleet. Submitting opens a draft email to <a href="mailto:info@fleetfuelrecovery.com">info@fleetfuelrecovery.com</a> and shows a copyable summary on this page.
+          We serve commercial fleets across Michigan.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="form-heading">
+      <div class="wrap contact-layout">
+        <div>
+          <header class="section-head">
+            <p class="eyebrow">Fleet review</p>
+            <h2 id="form-heading">Share the basics</h2>
+            <p>Include fleet type, unit count, and estimated monthly diesel gallons. Optional notes can carry a calculator estimate.</p>
+          </header>
+
+          <form class="card intake-form" id="intake-form" novalidate>
+            <div class="field-row">
+              <div>
+                <label for="full-name">Name</label>
+                <input id="full-name" name="full-name" type="text" autocomplete="name" required>
+              </div>
+              <div>
+                <label for="company">Company</label>
+                <input id="company" name="company" type="text" autocomplete="organization" required>
+              </div>
+            </div>
+
+            <fieldset>
+              <legend>Fleet type</legend>
+              <div class="check-grid">
+                <label class="check"><input type="checkbox" name="fleet-type" value="Refuse &amp; Waste Haulers"> Refuse &amp; Waste Haulers</label>
+                <label class="check"><input type="checkbox" name="fleet-type" value="Ready-Mix &amp; Concrete"> Ready-Mix &amp; Concrete</label>
+                <label class="check"><input type="checkbox" name="fleet-type" value="Towing &amp; Recovery"> Towing &amp; Recovery</label>
+                <label class="check"><input type="checkbox" name="fleet-type" value="Masonry &amp; Logging"> Masonry &amp; Logging</label>
+                <label class="check"><input type="checkbox" name="fleet-type" value="Commercial Contractors / Off-road equipment"> Commercial Contractors / Off-road equipment</label>
+                <label class="check"><input type="checkbox" name="fleet-type" value="Other PTO / Auxiliary"> Other PTO / Auxiliary</label>
+              </div>
+            </fieldset>
+
+            <div class="field-row">
+              <div>
+                <label for="unit-count">Number of trucks / equipment units</label>
+                <input id="unit-count" name="unit-count" type="number" min="0" step="1" inputmode="numeric" required>
+              </div>
+              <div>
+                <label for="monthly-gallons">Estimated monthly diesel gallons</label>
+                <input id="monthly-gallons" name="monthly-gallons" type="number" min="0" step="1" inputmode="decimal" required>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div>
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" required>
+              </div>
+              <div>
+                <label for="phone">Phone</label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" required>
+              </div>
+            </div>
+
+            <label for="notes">Optional notes</label>
+            <textarea id="notes" name="notes" rows="5" placeholder="Equipment types, fuel cards, dyed vs. clear diesel, or other details."></textarea>
+
+            <p class="form-error" id="form-error" hidden></p>
+            <button class="btn btn-primary" type="submit">Prepare Fleet Review Email</button>
+          </form>
+
+          <div class="card confirm-panel" id="confirm-panel" hidden>
+            <h3>Fleet review summary ready</h3>
+            <p>If your email app did not open, copy the summary and send it to <a href="mailto:info@fleetfuelrecovery.com">info@fleetfuelrecovery.com</a>.</p>
+            <pre id="summary-output" tabindex="0"></pre>
+            <div class="confirm-actions">
+              <button class="btn btn-primary" type="button" id="copy-summary">Copy Summary</button>
+              <a class="btn btn-secondary" id="mailto-again" href="mailto:info@fleetfuelrecovery.com">Open email draft again</a>
+            </div>
+            <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <aside class="card contact-card" aria-labelledby="direct-heading">
+          <p class="eyebrow">Direct contact</p>
+          <h2 id="direct-heading">Michigan statewide</h2>
+          <p>Fleet Fuel Recovery works with commercial fleets across Michigan. Email is the fastest way to start a review.</p>
+          <p><a href="mailto:info@fleetfuelrecovery.com">info@fleetfuelrecovery.com</a></p>
+          <p class="muted">Include company name, fleet type, unit count, and whether equipment uses clear or dyed diesel.</p>
+          <div class="cta-actions">
+            <a class="btn btn-secondary" href="calculator.html">Run the Estimator First</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img class="footer-logo" src="assets/logo.png" width="56" height="56" alt="">
+          <strong>Fleet Fuel Recovery</strong>
+        </div>
+        <p>Serving commercial fleets across Michigan</p>
+        <p><a href="mailto:info@fleetfuelrecovery.com">info@fleetfuelrecovery.com</a></p>
+        <p class="footer-social">
+          <a class="social-link" href="https://www.facebook.com/profile.php?id=61597619627806" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M14.5 8.5V6.8c0-.7.5-1.3 1.3-1.3H17V3h-2.1C12.4 3 11 4.6 11 6.7v1.8H9v2.7h2V21h3.5v-9.8h2.3l.4-2.7h-2.7z"/>
+            </svg>
+            Facebook
+          </a>
+        </p>
+        <ul class="footer-nav">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="calculator.html">Calculator</a></li>
+          <li><a href="eligibility.html">Eligibility &amp; Rates</a></li>
+          <li><a href="how-it-works.html">How It Works</a></li>
+          <li><a href="contact.html" aria-current="page">Get Started</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="disclaimer">
+          Fleet Fuel Recovery provides fuel-tax refund documentation and filing preparation services and is not a law firm or CPA firm. Estimates are illustrative based on published statutory rates, and actual refunds depend on verified receipts, equipment eligibility, and Michigan Treasury / IRS review.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

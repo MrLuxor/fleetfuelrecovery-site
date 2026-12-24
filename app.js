@@ -6,6 +6,7 @@
   var COMBINED_OFFROAD = 0.767;
   var LOOKBACK_FACTOR = 1.5;
   var CONTACT_EMAIL = "info@fleetfuelrecovery.com";
+  var ESTIMATE_KEY = "ffr-estimate";
 
   var navToggle = document.getElementById("nav-toggle");
   var siteNav = document.getElementById("site-nav");
@@ -36,6 +37,9 @@
 
   function selectedCategory() {
     var select = document.getElementById("pto-category");
+    if (!select) {
+      return { rate: 0, label: "" };
+    }
     var option = select.options[select.selectedIndex];
     return {
       rate: parseFloat(select.value) || 0,
@@ -77,18 +81,28 @@
     };
   }
 
+  function setText(id, value) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.textContent = value;
+    }
+  }
+
   function renderEstimate() {
+    if (!document.getElementById("pto-category")) {
+      return null;
+    }
     var est = computeEstimate();
-    document.getElementById("pto-eligible-gallons").textContent = gallons(est.eligibleGallons);
-    document.getElementById("pto-annual").textContent = money(est.ptoAnnual);
-    document.getElementById("pto-lookback").textContent = money(est.ptoLookback);
-    document.getElementById("offroad-mi").textContent = money(est.offroadMi);
-    document.getElementById("offroad-irs").textContent = money(est.offroadIrs);
-    document.getElementById("offroad-combined").textContent = money(est.offroadCombined);
-    document.getElementById("sum-pto-annual").textContent = money(est.ptoAnnual);
-    document.getElementById("sum-offroad").textContent = money(est.offroadCombined);
-    document.getElementById("sum-annual").textContent = money(est.combinedAnnual);
-    document.getElementById("sum-lookback").textContent = money(est.combinedLookback);
+    setText("pto-eligible-gallons", gallons(est.eligibleGallons));
+    setText("pto-annual", money(est.ptoAnnual));
+    setText("pto-lookback", money(est.ptoLookback));
+    setText("offroad-mi", money(est.offroadMi));
+    setText("offroad-irs", money(est.offroadIrs));
+    setText("offroad-combined", money(est.offroadCombined));
+    setText("sum-pto-annual", money(est.ptoAnnual));
+    setText("sum-offroad", money(est.offroadCombined));
+    setText("sum-annual", money(est.combinedAnnual));
+    setText("sum-lookback", money(est.combinedLookback));
     return est;
   }
 
@@ -144,43 +158,70 @@
     });
   }
 
+  function estimateNotes(est) {
+    return [
+      "Estimator prefill (illustrative, 2026 published rates):",
+      "PTO category: " + est.category.label + " (" + est.category.rate * 100 + "%)",
+      "PTO trucks: " + est.trucks,
+      "Annual diesel gallons per truck: " + est.gallonsPerTruck,
+      "PTO eligible gallons: " + est.eligibleGallons,
+      "PTO annual 2026 MI refund: " + money(est.ptoAnnual),
+      "PTO illustrative 18-month lookback: " + money(est.ptoLookback),
+      "Off-road clear diesel gallons: " + est.offroadGallons,
+      "Off-road 2026 MI refund: " + money(est.offroadMi),
+      "Off-road federal IRS refund: " + money(est.offroadIrs),
+      "Off-road combined: " + money(est.offroadCombined),
+      "Combined annual estimate: " + money(est.combinedAnnual),
+      "Combined illustrative 18-month lookback: " + money(est.combinedLookback)
+    ].join("\n");
+  }
+
+  function applyEstimateToForm(est) {
+    if (!est || !document.getElementById("intake-form")) {
+      return;
+    }
+
+    if (est.trucks > 0) {
+      document.getElementById("unit-count").value = String(est.trucks);
+      setFleetType(fleetTypeFromCategory(est.category.label));
+    }
+    if (est.offroadGallons > 0) {
+      setFleetType("Commercial Contractors / Off-road equipment");
+    }
+
+    var monthly = (est.ptoAnnualGallons + est.offroadGallons) / 12;
+    if (monthly > 0) {
+      document.getElementById("monthly-gallons").value = String(Math.round(monthly * 100) / 100);
+    }
+
+    var notes = document.getElementById("notes");
+    if (notes && !notes.value.trim()) {
+      notes.value = estimateNotes(est);
+    }
+  }
+
+  function readStoredEstimate() {
+    try {
+      var raw = sessionStorage.getItem(ESTIMATE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
   var prefillBtn = document.getElementById("prefill-review");
   if (prefillBtn) {
     prefillBtn.addEventListener("click", function () {
       var est = renderEstimate();
-
-      if (est.trucks > 0) {
-        document.getElementById("unit-count").value = String(est.trucks);
-        setFleetType(fleetTypeFromCategory(est.category.label));
+      if (!est) {
+        return;
       }
-      if (est.offroadGallons > 0) {
-        setFleetType("Commercial Contractors / Off-road equipment");
+      try {
+        sessionStorage.setItem(ESTIMATE_KEY, JSON.stringify(est));
+      } catch (err) {
+        /* sessionStorage may be unavailable; contact page still works without prefill */
       }
-
-      var monthly = (est.ptoAnnualGallons + est.offroadGallons) / 12;
-      if (monthly > 0) {
-        document.getElementById("monthly-gallons").value = String(Math.round(monthly * 100) / 100);
-      }
-
-      var notes = [
-        "Estimator prefill (illustrative, 2026 published rates):",
-        "PTO category: " + est.category.label + " (" + est.category.rate * 100 + "%)",
-        "PTO trucks: " + est.trucks,
-        "Annual diesel gallons per truck: " + est.gallonsPerTruck,
-        "PTO eligible gallons: " + est.eligibleGallons,
-        "PTO annual 2026 MI refund: " + money(est.ptoAnnual),
-        "PTO illustrative 18-month lookback: " + money(est.ptoLookback),
-        "Off-road clear diesel gallons: " + est.offroadGallons,
-        "Off-road 2026 MI refund: " + money(est.offroadMi),
-        "Off-road federal IRS refund: " + money(est.offroadIrs),
-        "Off-road combined: " + money(est.offroadCombined),
-        "Combined annual estimate: " + money(est.combinedAnnual),
-        "Combined illustrative 18-month lookback: " + money(est.combinedLookback)
-      ].join("\n");
-
-      document.getElementById("notes").value = notes;
-      document.getElementById("review").scrollIntoView({ behavior: "smooth", block: "start" });
-      document.getElementById("full-name").focus();
+      window.location.href = "contact.html";
     });
   }
 
@@ -234,6 +275,8 @@
   var lastSummary = "";
 
   if (intakeForm) {
+    applyEstimateToForm(readStoredEstimate());
+
     intakeForm.addEventListener("submit", function (event) {
       event.preventDefault();
       formError.hidden = true;
