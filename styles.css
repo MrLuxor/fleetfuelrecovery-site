@@ -891,6 +891,74 @@ details p {
   margin-top: 36px;
 }
 
+
+.founder-card {
+  display: grid;
+  gap: 24px;
+  justify-items: start;
+}
+
+.founder-photo {
+  width: min(100%, 260px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  background: var(--bg-tint);
+}
+
+.founder-copy h2 {
+  font-size: clamp(1.45rem, 3vw, 1.9rem);
+  margin-bottom: 6px;
+}
+
+.founder-location {
+  margin: 0 0 16px;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.founder-copy p {
+  color: var(--muted);
+  max-width: 42rem;
+}
+
+.founder-copy strong {
+  color: var(--text);
+}
+
+.founder-contact {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.founder-contact li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+
+.founder-contact span {
+  min-width: 3.5rem;
+  color: var(--muted-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.founder-contact a {
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
 @media (min-width: 760px) {
   .nav-toggle {
     display: none;
@@ -927,6 +995,13 @@ details p {
 
   .qualify-grid .card-wide {
     grid-column: 1 / -1;
+  }
+
+  .founder-card {
+    grid-template-columns: 260px 1fr;
+    align-items: center;
+    gap: 32px;
+    padding: 32px;
   }
 
   .calc-panels {
