@@ -118,6 +118,33 @@
     ]
   }
   </script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-VTP3ENEWTL"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-VTP3ENEWTL');
+    document.addEventListener('click', function (e) {
+      var link = e.target && e.target.closest ? e.target.closest('a[href^="mailto:"]') : null;
+      if (link) {
+        gtag('event', 'mailto_click', {
+          link_url: link.getAttribute('href'),
+          page_path: window.location.pathname
+        });
+      }
+    });
+    document.addEventListener('change', function (e) {
+      var el = e.target;
+      if (el && (el.id === 'fleet-type' || el.id === 'truck-count' || el.id === 'annual-gallons')) {
+        gtag('event', 'calculator_interaction', {
+          field_id: el.id,
+          fleet_type: (document.getElementById('fleet-type') || {}).value || '',
+          page_path: window.location.pathname
+        });
+      }
+    });
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
