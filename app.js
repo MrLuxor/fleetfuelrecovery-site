@@ -1,6 +1,67 @@
 (function () {
   "use strict";
 
+  // Once-per-session branded splash overlay. Injected by JS only, so the
+  // static HTML and page content stay fully visible for crawlers and no-JS visitors.
+  (function initSplash() {
+    var KEY = "ffr_splash_seen";
+    var VISIBLE_MS = 1200;
+    var FADE_MS = 350;
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+    } catch (e) {}
+    try {
+      if (window.sessionStorage.getItem(KEY) === "1") {
+        return;
+      }
+      window.sessionStorage.setItem(KEY, "1");
+    } catch (e) {
+      // Storage unavailable: still show once for this page load.
+    }
+
+    var splash = document.createElement("div");
+    splash.className = "ffr-splash";
+    splash.id = "ffr-splash";
+    splash.setAttribute("aria-hidden", "true");
+    splash.innerHTML =
+      '<div class="ffr-splash-inner">' +
+      '<img class="ffr-splash-mark" src="favicon.svg" width="112" height="112" alt="" decoding="async">' +
+      '<p class="ffr-splash-name">Fleet Fuel Recovery</p>' +
+      '<p class="ffr-splash-tag">Michigan Commercial Fuel-Tax Recovery</p>' +
+      '<div class="ffr-splash-bar"><span></span></div>' +
+      "</div>";
+
+    function mount() {
+      var host = document.body || document.documentElement;
+      if (host && !document.getElementById("ffr-splash")) {
+        host.appendChild(splash);
+      }
+    }
+    mount();
+
+    function remove() {
+      if (splash.parentNode) {
+        splash.parentNode.removeChild(splash);
+      }
+    }
+
+    window.setTimeout(function () {
+      splash.classList.add("is-leaving");
+      window.setTimeout(remove, FADE_MS + 50);
+    }, VISIBLE_MS);
+
+    // Back/forward cache restore: never leave a stale overlay behind.
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted) {
+        remove();
+      }
+    });
+  })();
+
+  function startApp() {
+
   var MI_RATE_2026 = 0.524;
   var IRS_CLEAR_DIESEL = 0.243;
   var COMBINED_OFFROAD = MI_RATE_2026 + IRS_CLEAR_DIESEL;
@@ -618,5 +679,12 @@
     document.addEventListener("DOMContentLoaded", bootQueryPrefill);
   } else {
     bootQueryPrefill();
+  }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startApp);
+  } else {
+    startApp();
   }
 })();
